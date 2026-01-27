@@ -51,7 +51,7 @@ bool bfs(vector<vector<int>> &adj, int s, int t, vector<int> &parent, int n) {
 }
 
 // Returns the maximum flow from s to t in the given graph
-void edmondsKarp(vector<vector<int>> &adj, vector<tuple<int, int, int>> &edges, int s, int t, int n, int left_size) {
+void edmondsKarp(vector<vector<int>> &adj, vector<tuple<int, int, int>> &edges, int s, int t, int n) {
     int u, v;
 
     // Create a residual graph and fill the residual graph with
@@ -96,12 +96,29 @@ void edmondsKarp(vector<vector<int>> &adj, vector<tuple<int, int, int>> &edges, 
         max_flow += path_flow;
     }
     cout << max_flow << endl;
-    cout << "hello" << endl;
 
-    for(auto [u, v, w] : edges) {
-        if(flow[u][v] > 0) {
-            cout << u << " " << v - left_size << endl;
+    for (int i = 0; i < max_flow; i++) {
+        vector<int> path;
+        int u = s;
+        path.push_back(u);
+        
+        // Walk from source to sink using flow
+        while (u != t) {
+            for (int v = 1; v <= n; v++) {
+                if (flow[u][v] > 0) {
+                    flow[u][v]--;  // Use one unit of flow
+                    u = v;
+                    path.push_back(u);
+                    break;
+                }
+            }
         }
+        
+        cout << path.size() << endl;
+        for (int node : path) {
+            cout << node << " ";
+        }
+        cout << endl;
     }
 }
 
@@ -122,7 +139,7 @@ void solve() {
     }
     // cout << edges.size() << endl;
     
-    edmondsKarp(capacity, edges, s, t, n + 1, n);
+    edmondsKarp(capacity, edges, s, t, n + 1);
 }
 
 signed main() {
