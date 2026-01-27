@@ -15,6 +15,7 @@ const int MOD = 1e9 + 7;
 const ll INF = 1e18;
 int arr[maxn];
 vector<pair<int, int>> directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+int n, m, k;
 
 bool bfs(vector<vector<int>> &adj, int s, int t, vector<int> &parent, int n) {
     vector<bool> visited(n, false);
@@ -50,7 +51,7 @@ bool bfs(vector<vector<int>> &adj, int s, int t, vector<int> &parent, int n) {
 }
 
 // Returns the maximum flow from s to t in the given graph
-void edmondsKarp(vector<vector<int>> &adj, vector<tuple<int, int, int>> &edges, int s, int t, int n) {
+void edmondsKarp(vector<vector<int>> &adj, vector<tuple<int, int, int>> &edges, int s, int t, int n, int left_size) {
     int u, v;
 
     // Create a residual graph and fill the residual graph with
@@ -95,38 +96,43 @@ void edmondsKarp(vector<vector<int>> &adj, vector<tuple<int, int, int>> &edges, 
         max_flow += path_flow;
     }
     cout << max_flow << endl;
-    n = n - 2;
-    n = n / 2;
 
     for(auto [u, v, w] : edges) {
         if(flow[u][v] > 0) {
-            cout << u << " " << v - n << endl;
+            cout << u << " " << v - left_size << endl;
         }
     }
 }
 
-int n, m, k;
 void solve() {
     cin >> n >> m >> k;
     // Create capacity graph
-    vector<vector<int>> capacity(2 * n + 2, vector<int>(2 * n + 2, 0));
+    int total_nodes = n + m + 2;
+    int s = 0; // source
+    int t = total_nodes - 1; // sink
+    vector<vector<int>> capacity(total_nodes, vector<int>(total_nodes, 0));
     vector<tuple<int, int, int>> edges;
 
+    for(int u = 1; u <= n; u++) {
+        capacity[s][u] = 1;
+    }
+
+    for(int v = n+1; v <= n+m; v++) {
+        capacity[v][t] = 1;
+    }
+
+
     forn(i, k) {
-        int u, v, w;
+        int u, v;
         cin >> u >> v;
-        if(u == v) continue;
-        v += n;
-        w = 1;
-        edges.push_back({u, v, w});
-        capacity[u][v] += w; 
-        capacity[0][u] += w;
-        capacity[v][2 * n + 1] += w;
+        if(capacity[u][v + n] == 1) continue; // avoid duplicate edges
+        int v_right = v + n;
+        edges.push_back({u, v_right, 1});
+        capacity[u][v_right] = 1;  
     }
     // cout << edges.size() << endl;
-    int s = 0; // source
-    int t = 2 * n + 1; // sink
-    edmondsKarp(capacity, edges, s, t, 2 * n + 2);
+    
+    edmondsKarp(capacity, edges, s, t, total_nodes, n);
 }
 
 signed main() {
